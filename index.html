@@ -1,0 +1,227 @@
+<!doctype html>
+
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Anne'nin Doğum Günü 🎂</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background-color: #b30000;
+      color: white;
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      overflow: hidden;
+    }h1, h2, p {
+  margin: 0;
+  padding: 0;
+}
+
+.instructions {
+  font-size: 20px;
+  margin-bottom: 10px;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.box {
+  background: white;
+  color: #b30000;
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.3);
+  cursor: pointer;
+  width: 300px;
+  transition: transform 0.3s ease;
+}
+
+.box:hover {
+  transform: scale(1.05);
+}
+
+.message {
+  margin-top: 20px;
+  font-size: 18px;
+  line-height: 1.6;
+  display: none;
+  color: white;
+  max-width: 600px;
+}
+
+.cake {
+  margin-top: 30px;
+  position: relative;
+  width: 200px;
+  height: 150px;
+  background: pink;
+  border-radius: 10px;
+  display: none;
+  cursor: pointer;
+}
+
+.candle {
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 10px;
+  height: 40px;
+  background: white;
+  border-radius: 5px;
+}
+
+.flame {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 15px;
+  height: 20px;
+  background: orange;
+  border-radius: 50%;
+  animation: flicker 0.2s infinite;
+}
+
+@keyframes flicker {
+  0%, 100% { transform: translateX(-50%) scale(1); }
+  50% { transform: translateX(-50%) scale(1.2); }
+}
+
+.flower {
+  position: fixed;
+  font-size: 28px;
+  animation: fly 3s ease-out forwards;
+}
+
+@keyframes fly {
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-800px) scale(0.5); opacity: 0; }
+}
+
+.final-message {
+  display: none;
+  margin-top: 40px;
+  font-size: 24px;
+  color: white;
+}
+
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+  </style>
+</head>
+<body>
+  <div class="instructions">Kutunun yukarısında: Kutunun üstüne iki kere tıkla 💌</div>
+  <div class="box" id="birthdayBox">
+    <h2>🎁 2 Kasım Kutusu 🎁</h2>
+  </div>
+  <div class="message" id="birthdayMessage">
+    Annem ❤️ "Bugün senin günün!"<br>
+    Seninle beraber geçirdiğimiz senelere bir yenisini ekleme günü 💖<br>
+    Seni çok seviyorum anneciğim 💕<br>
+    Doğum günün kutlu olsun 🎉<br>
+    Nice beraber mutlu, sağlıklı senelere ❤️<br><br>
+    <strong>Pastaya üflemek için üstüne iki kere tıkla 🎂</strong>
+  </div>
+  <div class="cake" id="cake">
+    <div class="candle">
+      <div class="flame" id="flame"></div>
+    </div>
+  </div>
+  <div class="final-message" id="finalMessage">
+    🎉 Yeni yaşın kutlu olsun anneciğim ❤️🤍🧡🩷 🎉
+  </div><canvas id="confetti"></canvas>
+
+  <script>
+    const box = document.getElementById('birthdayBox');
+    const message = document.getElementById('birthdayMessage');
+    const cake = document.getElementById('cake');
+    const flame = document.getElementById('flame');
+    const finalMsg = document.getElementById('finalMessage');
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+
+    let boxClicked = false;
+    let cakeClicked = false;
+
+    box.addEventListener('dblclick', () => {
+      if (!boxClicked) {
+        message.style.display = 'block';
+        cake.style.display = 'block';
+        boxClicked = true;
+      }
+    });
+
+    function resizeCanvas(){
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function startConfetti(){
+      const confettiPieces = [];
+      for(let i=0;i<100;i++){
+        confettiPieces.push({
+          x: Math.random()*canvas.width,
+          y: Math.random()*canvas.height - canvas.height,
+          r: Math.random()*6+4,
+          c: hsl(${Math.random()*360},100%,70%),
+          vx: Math.random()*2-1,
+          vy: Math.random()*3+2
+        });
+      }
+
+      function draw(){
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        confettiPieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          if(p.y > canvas.height) p.y = -10;
+          ctx.beginPath();
+          ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+          ctx.fillStyle = p.c;
+          ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+      setTimeout(()=>ctx.clearRect(0,0,canvas.width,canvas.height),4000);
+    }
+
+    cake.addEventListener('dblclick', () => {
+      if (!cakeClicked) {
+        flame.style.display = 'none';
+        for (let i = 0; i < 30; i++) {
+          const flower = document.createElement('div');
+          flower.className = 'flower';
+          const colors = ['💜','🖤','🤍'];
+          flower.textContent = colors[Math.floor(Math.random()*colors.length)];
+          flower.style.left = Math.random() * window.innerWidth + 'px';
+          flower.style.bottom = '0px';
+          document.body.appendChild(flower);
+          setTimeout(() => flower.remove(), 3000);
+        }
+        startConfetti();
+        finalMsg.style.display = 'block';
+        cakeClicked = true;
+      }
+    });
+  </script></body>
+</html>
